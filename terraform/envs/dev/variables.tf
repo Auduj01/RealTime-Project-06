@@ -41,8 +41,8 @@ variable "key_pair_name" {
 
 variable "allowed_ssh_cidr" {
   type        = string
-  description = "CIDR block allowed to SSH into instances"
-  default     = "0.0.0.0/0" # Restrict to your IP in production
+  description = "CIDR block allowed to SSH / reach admin UIs. Set this to YOUR_IP/32 in terraform.tfvars -- never leave it at 0.0.0.0/0 outside of a throwaway demo."
+  default     = "0.0.0.0/0"
 }
 
 variable "instance_types" {
@@ -54,7 +54,7 @@ variable "instance_types" {
     prometheus         = string
     grafana            = string
   })
-  description = "EC2 instance types per role"
+  description = "EC2 instance type per role"
   default = {
     ansible_controller = "t3.micro"
     jenkins_master     = "t3.medium"

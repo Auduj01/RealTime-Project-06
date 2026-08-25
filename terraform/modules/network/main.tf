@@ -6,8 +6,8 @@ resource "aws_vpc" "main" {
   enable_dns_support   = true
   enable_dns_hostnames = true
 
-  tags = merge(local.common_tags, {
-    Name = "${local.prefix}-vpc"
+  tags = merge(var.common_tags, {
+    Name = "${var.prefix}-vpc"
   })
 }
 
@@ -17,8 +17,8 @@ resource "aws_vpc" "main" {
 resource "aws_internet_gateway" "main" {
   vpc_id = aws_vpc.main.id
 
-  tags = merge(local.common_tags, {
-    Name = "${local.prefix}-igw"
+  tags = merge(var.common_tags, {
+    Name = "${var.prefix}-igw"
   })
 }
 
@@ -31,8 +31,8 @@ resource "aws_subnet" "public" {
   availability_zone       = var.availability_zone
   map_public_ip_on_launch = true
 
-  tags = merge(local.common_tags, {
-    Name = "${local.prefix}-public-subnet"
+  tags = merge(var.common_tags, {
+    Name = "${var.prefix}-public-subnet"
   })
 }
 
@@ -47,8 +47,8 @@ resource "aws_route_table" "public" {
     gateway_id = aws_internet_gateway.main.id
   }
 
-  tags = merge(local.common_tags, {
-    Name = "${local.prefix}-public-rt"
+  tags = merge(var.common_tags, {
+    Name = "${var.prefix}-public-rt"
   })
 }
 

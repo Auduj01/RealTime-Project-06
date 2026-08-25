@@ -1,6 +1,22 @@
-.terraform/
-terraform.tfstate
-terraform.tfstate.backup
+# Terraform
+**/.terraform/
 *.tfstate
 *.tfstate.*
-.terraform.lock.hcl
+*.tfvars
+!*.tfvars.example
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# OS / editor
+.DS_Store
+.idea/
+*.iml
+.vscode/
+
+# Build artifacts (legacy/ app reference)
+legacy/target/
+*.tgz
+*.jar

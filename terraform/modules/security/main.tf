@@ -1,10 +1,10 @@
-
+# ─────────────────────────────────────────────
 # Ansible Controller Security Group
 # ─────────────────────────────────────────────
 resource "aws_security_group" "ansible_controller" {
-  name        = "${local.prefix}-ansible-controller-sg"
+  name        = "${var.prefix}-ansible-controller-sg"
   description = "Security group for Ansible Controller"
-  vpc_id      = aws_vpc.main.id
+  vpc_id      = var.vpc_id
 
   ingress {
     description = "SSH from allowed CIDR"
@@ -22,8 +22,8 @@ resource "aws_security_group" "ansible_controller" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
-  tags = merge(local.common_tags, {
-    Name = "${local.prefix}-ansible-controller-sg"
+  tags = merge(var.common_tags, {
+    Name = "${var.prefix}-ansible-controller-sg"
   })
 }
 
@@ -31,9 +31,9 @@ resource "aws_security_group" "ansible_controller" {
 # Jenkins Master Security Group
 # ─────────────────────────────────────────────
 resource "aws_security_group" "jenkins_master" {
-  name        = "${local.prefix}-jenkins-master-sg"
+  name        = "${var.prefix}-jenkins-master-sg"
   description = "Security group for Jenkins Master"
-  vpc_id      = aws_vpc.main.id
+  vpc_id      = var.vpc_id
 
   ingress {
     description = "SSH from allowed CIDR"
@@ -83,8 +83,8 @@ resource "aws_security_group" "jenkins_master" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
-  tags = merge(local.common_tags, {
-    Name = "${local.prefix}-jenkins-master-sg"
+  tags = merge(var.common_tags, {
+    Name = "${var.prefix}-jenkins-master-sg"
   })
 }
 
@@ -92,9 +92,9 @@ resource "aws_security_group" "jenkins_master" {
 # Jenkins Agent Security Group
 # ─────────────────────────────────────────────
 resource "aws_security_group" "jenkins_agent" {
-  name        = "${local.prefix}-jenkins-agent-sg"
+  name        = "${var.prefix}-jenkins-agent-sg"
   description = "Security group for Jenkins Agent"
-  vpc_id      = aws_vpc.main.id
+  vpc_id      = var.vpc_id
 
   ingress {
     description = "SSH from allowed CIDR"
@@ -120,8 +120,8 @@ resource "aws_security_group" "jenkins_agent" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
-  tags = merge(local.common_tags, {
-    Name = "${local.prefix}-jenkins-agent-sg"
+  tags = merge(var.common_tags, {
+    Name = "${var.prefix}-jenkins-agent-sg"
   })
 }
 
@@ -129,9 +129,9 @@ resource "aws_security_group" "jenkins_agent" {
 # SonarQube Security Group
 # ─────────────────────────────────────────────
 resource "aws_security_group" "sonarqube" {
-  name        = "${local.prefix}-sonarqube-sg"
+  name        = "${var.prefix}-sonarqube-sg"
   description = "Security group for SonarQube"
-  vpc_id      = aws_vpc.main.id
+  vpc_id      = var.vpc_id
 
   ingress {
     description = "SSH from allowed CIDR"
@@ -173,8 +173,8 @@ resource "aws_security_group" "sonarqube" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
-  tags = merge(local.common_tags, {
-    Name = "${local.prefix}-sonarqube-sg"
+  tags = merge(var.common_tags, {
+    Name = "${var.prefix}-sonarqube-sg"
   })
 }
 
@@ -182,9 +182,9 @@ resource "aws_security_group" "sonarqube" {
 # Prometheus Security Group
 # ─────────────────────────────────────────────
 resource "aws_security_group" "prometheus" {
-  name        = "${local.prefix}-prometheus-sg"
+  name        = "${var.prefix}-prometheus-sg"
   description = "Security group for Prometheus"
-  vpc_id      = aws_vpc.main.id
+  vpc_id      = var.vpc_id
 
   ingress {
     description = "SSH from allowed CIDR"
@@ -226,8 +226,8 @@ resource "aws_security_group" "prometheus" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
-  tags = merge(local.common_tags, {
-    Name = "${local.prefix}-prometheus-sg"
+  tags = merge(var.common_tags, {
+    Name = "${var.prefix}-prometheus-sg"
   })
 }
 
@@ -235,9 +235,9 @@ resource "aws_security_group" "prometheus" {
 # Grafana Security Group
 # ─────────────────────────────────────────────
 resource "aws_security_group" "grafana" {
-  name        = "${local.prefix}-grafana-sg"
+  name        = "${var.prefix}-grafana-sg"
   description = "Security group for Grafana"
-  vpc_id      = aws_vpc.main.id
+  vpc_id      = var.vpc_id
 
   ingress {
     description = "SSH from allowed CIDR"
@@ -271,7 +271,7 @@ resource "aws_security_group" "grafana" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
-  tags = merge(local.common_tags, {
-    Name = "${local.prefix}-grafana-sg"
+  tags = merge(var.common_tags, {
+    Name = "${var.prefix}-grafana-sg"
   })
 }

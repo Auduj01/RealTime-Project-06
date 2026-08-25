@@ -1,0 +1,26 @@
+# Copy this file to terraform.tfvars (gitignored) and fill in real values.
+# Never commit terraform.tfvars -- it's your actual deployment config.
+
+aws_region         = "ap-southeast-2"
+project            = "devops-project-06"
+environment        = "dev"
+vpc_cidr           = "10.0.0.0/16"
+public_subnet_cidr = "10.0.1.0/24"
+availability_zone  = "ap-southeast-2a"
+
+key_pair_name = "your-ec2-key-pair-name"
+
+# Your own public IP, /32 only. Find it with `curl -s ifconfig.me`.
+# Do NOT leave this at 0.0.0.0/0 outside of a throwaway demo -- every
+# security group in the security module opens SSH (and each service's
+# admin UI) to whatever CIDR you set here.
+allowed_ssh_cidr = "203.0.113.10/32"
+
+instance_types = {
+  ansible_controller = "t3.micro"
+  jenkins_master      = "t3.medium"
+  jenkins_agent       = "t3.medium"
+  sonarqube           = "t3.medium"
+  prometheus          = "t3.micro"
+  grafana             = "t3.micro"
+}
