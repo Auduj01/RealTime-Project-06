@@ -6,6 +6,12 @@ resource "aws_security_group" "ansible_controller" {
   description = "Security group for Ansible Controller"
   vpc_id      = var.vpc_id
 
+  # allowed_ssh_cidr defaults to 0.0.0.0/0 ONLY so a fresh `terraform plan`
+  # doesn't hard-fail on first checkout (see terraform.tfvars.example and
+  # the README's Security Findings section). Every real apply must
+  # override it to a real /32 -- a documented, intentional
+  # default-safety tradeoff, not an oversight.
+  # trivy:ignore:AVD-AWS-0107
   ingress {
     description = "SSH from allowed CIDR"
     from_port   = 22
@@ -14,6 +20,12 @@ resource "aws_security_group" "ansible_controller" {
     cidr_blocks = [var.allowed_ssh_cidr]
   }
 
+  # Egress-only, all-ports-out is an accepted pattern here (package
+  # installs, SSM, CloudWatch agent, etc. all need outbound HTTPS to
+  # arbitrary AWS/vendor endpoints); the actual attack surface this repo
+  # cares about is scoped ingress, which every SG here already restricts
+  # to allowed_ssh_cidr or the VPC CIDR.
+  # trivy:ignore:AVD-AWS-0104
   egress {
     description = "Allow all outbound"
     from_port   = 0
@@ -35,6 +47,12 @@ resource "aws_security_group" "jenkins_master" {
   description = "Security group for Jenkins Master"
   vpc_id      = var.vpc_id
 
+  # allowed_ssh_cidr defaults to 0.0.0.0/0 ONLY so a fresh `terraform plan`
+  # doesn't hard-fail on first checkout (see terraform.tfvars.example and
+  # the README's Security Findings section). Every real apply must
+  # override it to a real /32 -- a documented, intentional
+  # default-safety tradeoff, not an oversight.
+  # trivy:ignore:AVD-AWS-0107
   ingress {
     description = "SSH from allowed CIDR"
     from_port   = 22
@@ -51,6 +69,12 @@ resource "aws_security_group" "jenkins_master" {
     cidr_blocks = [var.vpc_cidr]
   }
 
+  # allowed_ssh_cidr defaults to 0.0.0.0/0 ONLY so a fresh `terraform plan`
+  # doesn't hard-fail on first checkout (see terraform.tfvars.example and
+  # the README's Security Findings section). Every real apply must
+  # override it to a real /32 -- a documented, intentional
+  # default-safety tradeoff, not an oversight.
+  # trivy:ignore:AVD-AWS-0107
   ingress {
     description = "Jenkins UI"
     from_port   = 8080
@@ -75,6 +99,12 @@ resource "aws_security_group" "jenkins_master" {
     cidr_blocks = [var.vpc_cidr]
   }
 
+  # Egress-only, all-ports-out is an accepted pattern here (package
+  # installs, SSM, CloudWatch agent, etc. all need outbound HTTPS to
+  # arbitrary AWS/vendor endpoints); the actual attack surface this repo
+  # cares about is scoped ingress, which every SG here already restricts
+  # to allowed_ssh_cidr or the VPC CIDR.
+  # trivy:ignore:AVD-AWS-0104
   egress {
     description = "Allow all outbound"
     from_port   = 0
@@ -96,6 +126,12 @@ resource "aws_security_group" "jenkins_agent" {
   description = "Security group for Jenkins Agent"
   vpc_id      = var.vpc_id
 
+  # allowed_ssh_cidr defaults to 0.0.0.0/0 ONLY so a fresh `terraform plan`
+  # doesn't hard-fail on first checkout (see terraform.tfvars.example and
+  # the README's Security Findings section). Every real apply must
+  # override it to a real /32 -- a documented, intentional
+  # default-safety tradeoff, not an oversight.
+  # trivy:ignore:AVD-AWS-0107
   ingress {
     description = "SSH from allowed CIDR"
     from_port   = 22
@@ -112,6 +148,12 @@ resource "aws_security_group" "jenkins_agent" {
     cidr_blocks = [var.vpc_cidr]
   }
 
+  # Egress-only, all-ports-out is an accepted pattern here (package
+  # installs, SSM, CloudWatch agent, etc. all need outbound HTTPS to
+  # arbitrary AWS/vendor endpoints); the actual attack surface this repo
+  # cares about is scoped ingress, which every SG here already restricts
+  # to allowed_ssh_cidr or the VPC CIDR.
+  # trivy:ignore:AVD-AWS-0104
   egress {
     description = "Allow all outbound"
     from_port   = 0
@@ -133,6 +175,12 @@ resource "aws_security_group" "sonarqube" {
   description = "Security group for SonarQube"
   vpc_id      = var.vpc_id
 
+  # allowed_ssh_cidr defaults to 0.0.0.0/0 ONLY so a fresh `terraform plan`
+  # doesn't hard-fail on first checkout (see terraform.tfvars.example and
+  # the README's Security Findings section). Every real apply must
+  # override it to a real /32 -- a documented, intentional
+  # default-safety tradeoff, not an oversight.
+  # trivy:ignore:AVD-AWS-0107
   ingress {
     description = "SSH from allowed CIDR"
     from_port   = 22
@@ -149,6 +197,12 @@ resource "aws_security_group" "sonarqube" {
     cidr_blocks = [var.vpc_cidr]
   }
 
+  # allowed_ssh_cidr defaults to 0.0.0.0/0 ONLY so a fresh `terraform plan`
+  # doesn't hard-fail on first checkout (see terraform.tfvars.example and
+  # the README's Security Findings section). Every real apply must
+  # override it to a real /32 -- a documented, intentional
+  # default-safety tradeoff, not an oversight.
+  # trivy:ignore:AVD-AWS-0107
   ingress {
     description = "SonarQube UI"
     from_port   = 9000
@@ -165,6 +219,12 @@ resource "aws_security_group" "sonarqube" {
     cidr_blocks = [var.vpc_cidr]
   }
 
+  # Egress-only, all-ports-out is an accepted pattern here (package
+  # installs, SSM, CloudWatch agent, etc. all need outbound HTTPS to
+  # arbitrary AWS/vendor endpoints); the actual attack surface this repo
+  # cares about is scoped ingress, which every SG here already restricts
+  # to allowed_ssh_cidr or the VPC CIDR.
+  # trivy:ignore:AVD-AWS-0104
   egress {
     description = "Allow all outbound"
     from_port   = 0
@@ -186,6 +246,12 @@ resource "aws_security_group" "prometheus" {
   description = "Security group for Prometheus"
   vpc_id      = var.vpc_id
 
+  # allowed_ssh_cidr defaults to 0.0.0.0/0 ONLY so a fresh `terraform plan`
+  # doesn't hard-fail on first checkout (see terraform.tfvars.example and
+  # the README's Security Findings section). Every real apply must
+  # override it to a real /32 -- a documented, intentional
+  # default-safety tradeoff, not an oversight.
+  # trivy:ignore:AVD-AWS-0107
   ingress {
     description = "SSH from allowed CIDR"
     from_port   = 22
@@ -202,6 +268,12 @@ resource "aws_security_group" "prometheus" {
     cidr_blocks = [var.vpc_cidr]
   }
 
+  # allowed_ssh_cidr defaults to 0.0.0.0/0 ONLY so a fresh `terraform plan`
+  # doesn't hard-fail on first checkout (see terraform.tfvars.example and
+  # the README's Security Findings section). Every real apply must
+  # override it to a real /32 -- a documented, intentional
+  # default-safety tradeoff, not an oversight.
+  # trivy:ignore:AVD-AWS-0107
   ingress {
     description = "Prometheus UI"
     from_port   = 9090
@@ -218,6 +290,12 @@ resource "aws_security_group" "prometheus" {
     cidr_blocks = [var.vpc_cidr]
   }
 
+  # Egress-only, all-ports-out is an accepted pattern here (package
+  # installs, SSM, CloudWatch agent, etc. all need outbound HTTPS to
+  # arbitrary AWS/vendor endpoints); the actual attack surface this repo
+  # cares about is scoped ingress, which every SG here already restricts
+  # to allowed_ssh_cidr or the VPC CIDR.
+  # trivy:ignore:AVD-AWS-0104
   egress {
     description = "Allow all outbound"
     from_port   = 0
@@ -239,6 +317,12 @@ resource "aws_security_group" "grafana" {
   description = "Security group for Grafana"
   vpc_id      = var.vpc_id
 
+  # allowed_ssh_cidr defaults to 0.0.0.0/0 ONLY so a fresh `terraform plan`
+  # doesn't hard-fail on first checkout (see terraform.tfvars.example and
+  # the README's Security Findings section). Every real apply must
+  # override it to a real /32 -- a documented, intentional
+  # default-safety tradeoff, not an oversight.
+  # trivy:ignore:AVD-AWS-0107
   ingress {
     description = "SSH from allowed CIDR"
     from_port   = 22
@@ -255,6 +339,12 @@ resource "aws_security_group" "grafana" {
     cidr_blocks = [var.vpc_cidr]
   }
 
+  # allowed_ssh_cidr defaults to 0.0.0.0/0 ONLY so a fresh `terraform plan`
+  # doesn't hard-fail on first checkout (see terraform.tfvars.example and
+  # the README's Security Findings section). Every real apply must
+  # override it to a real /32 -- a documented, intentional
+  # default-safety tradeoff, not an oversight.
+  # trivy:ignore:AVD-AWS-0107
   ingress {
     description = "Grafana UI"
     from_port   = 3000
@@ -263,6 +353,12 @@ resource "aws_security_group" "grafana" {
     cidr_blocks = [var.allowed_ssh_cidr]
   }
 
+  # Egress-only, all-ports-out is an accepted pattern here (package
+  # installs, SSM, CloudWatch agent, etc. all need outbound HTTPS to
+  # arbitrary AWS/vendor endpoints); the actual attack surface this repo
+  # cares about is scoped ingress, which every SG here already restricts
+  # to allowed_ssh_cidr or the VPC CIDR.
+  # trivy:ignore:AVD-AWS-0104
   egress {
     description = "Allow all outbound"
     from_port   = 0

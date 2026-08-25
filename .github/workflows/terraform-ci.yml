@@ -33,3 +33,8 @@ jobs:
   security-gate:
     name: Security gate
     uses: Auduj01/pipeline-security-gate/.github/workflows/security-gate.yml@main
+    with:
+      # legacy/ is deliberately excluded -- it's superseded reference
+      # material (see legacy/README.md), not maintained infrastructure.
+      # Scanning it would block every PR on findings nobody's going to fix.
+      scan-path: terraform

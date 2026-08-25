@@ -42,6 +42,19 @@ The original tutorial this was adapted from has six nearly-identical
 collapses that into one resource with `for_each` over a role map — adding
 a seventh role is one line in `variables.tf`, not a copy-pasted block.
 
+## A `trivy:ignore` gotcha worth knowing
+
+The three documented suppressions in `terraform/modules/{security,network}`
+(unrestricted egress, the `allowed_ssh_cidr` default, the public subnet)
+all hit the same non-obvious rule the first time: Trivy only honors a
+`# trivy:ignore:<ID>` comment when it's the **last** comment line
+immediately before the resource/block — put any explanatory comment
+*after* the ignore directive instead of before, and Trivy silently stops
+suppressing it (no error, it just re-appears as a finding). Verified by
+reproducing both the broken and working ordering directly with `trivy
+config` before settling on "explanation first, ignore directive last" as
+the pattern used throughout this repo.
+
 ## What's still manual (honestly)
 
 - Everything in step 2 above.

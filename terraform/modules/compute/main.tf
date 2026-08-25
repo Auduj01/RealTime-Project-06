@@ -42,10 +42,18 @@ resource "aws_instance" "this" {
   key_name               = var.key_pair_name
   vpc_security_group_ids = [each.value.sg]
 
+  # AVD-AWS-0028: require IMDSv2 (session tokens) -- IMDSv1 is a known SSRF
+  # pivot point into instance credentials.
+  metadata_options {
+    http_tokens   = "required"
+    http_endpoint = "enabled"
+  }
+
   root_block_device {
     volume_size           = 30
     volume_type           = "gp3"
     delete_on_termination = true
+    encrypted             = true # AVD-AWS-0131
   }
 
   tags = merge(var.common_tags, {

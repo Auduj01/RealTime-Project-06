@@ -25,6 +25,10 @@ resource "aws_internet_gateway" "main" {
 # ─────────────────────────────────────────────
 # Public Subnet
 # ─────────────────────────────────────────────
+# Accepted for now, documented in the top-level README's Known
+# Limitations: no private subnet/NAT gateway yet. Adding one is tracked
+# under Future Improvements, not silently worked around here.
+# trivy:ignore:AVD-AWS-0164
 resource "aws_subnet" "public" {
   vpc_id                  = aws_vpc.main.id
   cidr_block              = var.public_subnet_cidr

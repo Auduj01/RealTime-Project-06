@@ -1,0 +1,17 @@
+title = "aws-landing-zone-terraform gitleaks config"
+
+[extend]
+useDefault = true
+
+# secret.yaml.example (renamed from secret.yaml -- matching both paths
+# since gitleaks scans full history, including the pre-rename commit) is
+# a Kubernetes Secret *template*: its .dockerconfigjson value is the
+# literal placeholder comment "#copy your secret here", not a real
+# credential. The default kubernetes-secret-yaml rule flags the shape of
+# any Secret manifest regardless of content, so this is a documented
+# false positive, not a suppressed real finding.
+[allowlist]
+description = "Kubernetes Secret template placeholder, not a real credential"
+paths = [
+  '''(^|/)secret\.yaml(\.example)?$''',
+]
