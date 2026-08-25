@@ -21,7 +21,10 @@ course material. What's in this repo now beyond that original tutorial:
 - Added a remote state backend (commented out until you provision the
   bucket/table — see below) instead of local state.
 - Redacted real-looking Twitter API credentials that were hardcoded in
-  plaintext in `legacy/deployment.yaml` — see **Security Findings** below.
+  plaintext in `legacy/deployment.yaml`, and purged them from every
+  commit in this repo's git history — see **Security Findings** below.
+- Added `.github/workflows/terraform-ci.yml` (fmt-check, validate, and
+  the shared security gate) — this repo had no CI at all before.
 - Separated the unrelated Spring Boot app + Jenkinsfile + raw K8s manifests
   into `legacy/` — that story now lives properly in
   [`sample-app-delivery-pipeline`](https://github.com/Auduj01/sample-app-delivery-pipeline)
@@ -143,10 +146,13 @@ offer to migrate your existing local state).
 
 ## CI/CD workflow
 
-None yet — this repo has no GitHub Actions workflow. `terraform plan` /
-`apply` are run manually per the steps above. A reasonable next step (see
-**Future improvements**) is a PR-triggered `terraform plan` + `tfsec`/`checkov`
-check, with `apply` gated behind manual approval.
+`.github/workflows/terraform-ci.yml` runs on every PR touching
+`terraform/**`: `terraform fmt -check`, `terraform init -backend=false`
++ `terraform validate`, plus the shared
+[`pipeline-security-gate`](https://github.com/Auduj01/pipeline-security-gate)
+(secrets, IaC misconfig via Trivy, SBOM, pinned-Actions policy).
+`terraform apply` itself is still run manually per the steps above —
+this CI only validates and scans, it never touches real infrastructure.
 
 ## Infrastructure explanation
 
@@ -170,20 +176,17 @@ check, with `apply` gated behind manual approval.
   `terraform.tfvars.example` using a documentation-range placeholder
   (`203.0.113.10/32`); the real value now only ever lives in a gitignored
   local `terraform.tfvars`.
-- **Fixed, but history still needs a purge:** `legacy/deployment.yaml` had
-  real-looking Twitter API OAuth1 credentials (consumer key/secret, access
+- **Fixed, including history:** `legacy/deployment.yaml` had real-looking
+  Twitter API OAuth1 credentials (consumer key/secret, access
   token/secret) hardcoded in plaintext — inherited from the original
   tutorial. They're redacted in the current file (replaced with a
-  `secretKeyRef` pattern), but this repo's history has only ever had one
-  commit ("Initial commit"), and that commit still contains the real
-  values. **Recommended next step:** treat these as compromised regardless
-  of whether they're actually the tutorial author's dummy keys or once-real
-  keys — if you ever plan to reuse this Twitter integration, request new
-  ones. To fully remove them from history (not just the current tree):
-  `git filter-repo --path legacy/deployment.yaml --invert-paths` (or edit
-  history to replace the file), then force-push, then have anyone with an
-  existing clone re-clone. This is a destructive, history-rewriting
-  operation — confirm before running it.
+  `secretKeyRef` pattern), and were also scrubbed from every commit's
+  history via `git filter-repo --replace-text` (verified: zero
+  occurrences left in any git object across the full rewritten history,
+  cross-checked against GitHub's own copy after a force-push). If these
+  were ever real, live credentials, treat them as compromised regardless —
+  a history purge removes the exposure going forward, it doesn't undo
+  whatever time they were public.
 - **Default `allowed_ssh_cidr` is `0.0.0.0/0`** in `variables.tf` (matching
   the original tutorial's default). It is documented as a placeholder you
   must override in `terraform.tfvars`, but the default itself is
@@ -192,9 +195,9 @@ check, with `apply` gated behind manual approval.
 
 ## Testing
 
-`terraform validate` and `terraform fmt -check -recursive` are run locally
-before every commit (see `docs/GUIDE.md`). No automated `terraform plan`
-CI check yet — see Future improvements.
+`terraform fmt -check -recursive` and `terraform validate` run both
+locally before every commit (see `docs/GUIDE.md`) and automatically in
+CI on every PR touching `terraform/**`.
 
 ## Known limitations
 
@@ -204,20 +207,18 @@ CI check yet — see Future improvements.
 - Ansible configuration (installing Jenkins, SonarQube, Prometheus,
   Grafana onto the provisioned instances) is not codified as playbooks —
   see `ansible/README.md`. Terraform only gets you bare EC2 instances.
-- No CI validation of `terraform plan` on pull requests.
+- CI validates and scans (`fmt`, `validate`, the security gate) but does
+  **not** run `terraform plan` — that needs real AWS credentials as a
+  repo secret, which hasn't been set up (see Future improvements).
 - Remote state backend is documented but not provisioned by this repo —
   you must create the S3 bucket/DynamoDB table yourself (see above).
-- The Twitter API credential history-purge described above is
-  **outstanding** — flagged, not yet done, because it requires a
-  force-push decision only the repo owner should make.
 
 ## Future improvements
 
 - Write the Ansible playbooks referenced above instead of leaving
   post-provision configuration manual.
-- Add a `terraform-ci.yml` GitHub Actions workflow: `fmt -check`,
-  `validate`, `tfsec`/`checkov`, and `plan` (posted as a PR comment) on
-  every pull request; `apply` behind manual approval.
+- Add AWS credentials as a repo secret and extend `terraform-ci.yml` to
+  run `terraform plan` on every PR, posted as a PR comment.
 - Add a private subnet + NAT gateway and move everything except a bastion
   host off a public IP.
 - Add a `prod` env under `terraform/envs/` once `dev` has been exercised
